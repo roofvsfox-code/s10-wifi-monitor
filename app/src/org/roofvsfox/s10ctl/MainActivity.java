@@ -100,9 +100,6 @@ public class MainActivity extends Activity {
         findClients.setText("5. Найти подключённые устройства");
         controls.addView(findClients);
 
-        clientSpinner = new Spinner(this);
-        controls.addView(clientSpinner);
-
         LinearLayout cinfo = new LinearLayout(this);
         cinfo.setOrientation(LinearLayout.HORIZONTAL);
         clientsInfo = new TextView(this);
@@ -122,23 +119,10 @@ public class MainActivity extends Activity {
         controls.addView(cscroll, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 620));
 
-        LinearLayout noteRow = new LinearLayout(this);
-        noteInput = new EditText(this);
-        noteInput.setHint("заметка к устройству");
-        noteInput.setTextSize(12);
-        Button saveNote = new Button(this);
-        saveNote.setText("Сохранить");
-        noteRow.addView(noteInput, new LinearLayout.LayoutParams(0,
-            LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        noteRow.addView(saveNote);
-        controls.addView(noteRow);
-
         LinearLayout row2 = new LinearLayout(this);
         Button kickAll = new Button(this);
         kickAll.setText("6. Отключить всех (раз)");
-        Button kickOne = new Button(this);
-        kickOne.setText("7. Отключить из списка (раз)");
-        row2.addView(kickAll); row2.addView(kickOne);
+        row2.addView(kickAll);
         controls.addView(row2);
 
         LinearLayout row3 = new LinearLayout(this);
@@ -152,9 +136,7 @@ public class MainActivity extends Activity {
         LinearLayout row4 = new LinearLayout(this);
         Button holdAll = new Button(this);
         holdAll.setText("8. Держать всех (цикл)");
-        Button holdOne = new Button(this);
-        holdOne.setText("9. Держать из списка (цикл)");
-        row4.addView(holdAll); row4.addView(holdOne);
+        row4.addView(holdAll);
         controls.addView(row4);
 
         root.addView(controlsScroll, new LinearLayout.LayoutParams(
@@ -205,23 +187,10 @@ public class MainActivity extends Activity {
             if (n == null) { log.setText("Сначала выбери сеть"); return; }
             runAsync("clients " + n[0] + " " + n[2] + " 20", 120, this::fillClients);
         });
-        saveNote.setOnClickListener(v -> {
-            int pos = clientSpinner.getSelectedItemPosition();
-            if (pos < 0 || pos >= clients.size()) { log.setText("Выбери устройство"); return; }
-            String mac = clients.get(pos);
-            prefs.edit().putString("note_" + mac, noteInput.getText().toString()).apply();
-            fillClients(""); // обновить подписи
-            log.setText("Заметка сохранена для " + mac);
-        });
         kickAll.setOnClickListener(v -> {
             String[] n = selected();
             if (n == null) { log.setText("Сначала выбери сеть"); return; }
             runAsync("kickall " + n[0] + " " + join(clients) + " 5", 150, null);
-        });
-        kickOne.setOnClickListener(v -> {
-            String mac = selectedClient();
-            if (mac == null) { log.setText("Сначала найди устройства"); return; }
-            runAsync("kick " + selected()[0] + " " + mac + " 10", 150, null);
         });
         kickChecked.setOnClickListener(v -> {
             String list = checkedMacs();
@@ -237,11 +206,6 @@ public class MainActivity extends Activity {
             String[] n = selected();
             if (n == null) { log.setText("Сначала выбери сеть"); return; }
             runAsync("hold all " + n[0] + " " + join(clients) + " 600", 660, null);
-        });
-        holdOne.setOnClickListener(v -> {
-            String mac = selectedClient();
-            if (mac == null) { log.setText("Сначала найди устройства"); return; }
-            runAsync("hold one " + selected()[0] + " " + mac + " 600", 660, null);
         });
         stop.setOnClickListener(v -> {
             try {
@@ -290,10 +254,6 @@ public class MainActivity extends Activity {
         if (nets.isEmpty() || spinner.getSelectedItemPosition() < 0) return null;
         return nets.get(spinner.getSelectedItemPosition());
     }
-    private String selectedClient() {
-        if (clients.isEmpty() || clientSpinner.getSelectedItemPosition() < 0) return null;
-        return clients.get(clientSpinner.getSelectedItemPosition());
-    }
     private String checkedMacs() {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < clientChecks.size(); i++) {
@@ -338,15 +298,6 @@ public class MainActivity extends Activity {
         if (!parsed.isEmpty()) clients.clear();
         if (parsed.isEmpty() && clients.isEmpty()) { log.setText("Устройства не найдены\n" + out); persist(); return; }
         if (!parsed.isEmpty()) clients.addAll(parsed);
-        List<String> labels = new ArrayList<>();
-        for (String mac : clients) {
-            String note = prefs.getString("note_" + mac, "");
-            labels.add(note.isEmpty() ? mac : mac + " — " + note);
-        }
-        ArrayAdapter<String> ad = new ArrayAdapter<>(this,
-            android.R.layout.simple_spinner_item, labels);
-        ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        clientSpinner.setAdapter(ad);
         String tm = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
             .format(new java.util.Date());
         prefs.edit().putString("clients", join(clients)).putString("clients_time", tm).apply();
