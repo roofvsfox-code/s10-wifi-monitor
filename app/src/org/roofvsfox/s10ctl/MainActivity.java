@@ -63,8 +63,8 @@ public class MainActivity extends Activity {
 
         TextView hints = new TextView(this);
         hints.setText("1 скан · 2 поймать рукопожатие (45 с, сам выбивает клиентов деаутами) · 3 отключить всю сеть · 4 подобрать пароль · 5 найти устройства\n"
-            + "6/7 отключить всех / только выбранный в выпадающем списке — ОДИН РАЗ\n"
-            + "8/9 держать отключёнными — деауты повторяются, пока не нажмёшь 10 «Стоп»\n"
+            + "6 отключить всех — ОДИН РАЗ (клиент выбьет, вернётся сам)\n"
+            + "7 держать всех отключёнными — деауты повторяются, пока не нажмёшь 8 «Стоп»\n"
             + "галочки в списке устройств — для отмеченных; стрелка-список — для одного; деауты НЕ стирают рукопожатие —\n"
             + "файл остаётся, кнопка 4 работает по нему в любой момент\n"
             + "чтобы поймать рукопожатие: во время 45-секундного захвата переключи Wi-Fi\n"
@@ -74,7 +74,7 @@ public class MainActivity extends Activity {
         controls.addView(hints);
 
         Button stop = new Button(this);
-        stop.setText("10. СТОП — прекратить деауты");
+        stop.setText("8. СТОП — прекратить деауты");
         controls.addView(stop);
 
         Button scan = new Button(this);
@@ -135,7 +135,7 @@ public class MainActivity extends Activity {
 
         LinearLayout row4 = new LinearLayout(this);
         Button holdAll = new Button(this);
-        holdAll.setText("8. Держать всех (цикл)");
+        holdAll.setText("7. Держать всех (цикл)");
         row4.addView(holdAll);
         controls.addView(row4);
 
