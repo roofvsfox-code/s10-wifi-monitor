@@ -51,7 +51,7 @@ case "$1" in
     ;;
   crack)
     CAP="$2"; BSSID="$3"
-    /system/bin/aircrack-ng -w "$W/rockyou.txt" -b "$BSSID" "$CAP" 2>&1 | tail -20
+    /system/bin/aircrack-ng -w "$W/rockyou.txt" -b "$BSSID" "$CAP" 2>&1 | tr '\r' '\n' | tr -d '\033' | sed 's/\[[0-9;]*[A-Za-z]//g' | grep -aE "KEY FOUND|Passphrase not in|No valid|handshake" | uniq | tail -4
     ;;
   bootcheck2)
     dd if=/dev/block/by-name/boot bs=1 count=8 2>/dev/null | od -An -c
@@ -85,7 +85,7 @@ case "$1" in
     /system/bin/cmd wifi set-wifi-enabled enabled >/dev/null 2>&1
     ls -la "$OUT"
     echo "--- crack ---"
-    timeout 900 /system/bin/aircrack-ng -w "$W/rockyou.txt" -b "$BSSID" "$OUT" 2>&1 | tr '\r' '\n' | grep -aE "KEY FOUND|Passphrase not|handshake|No valid|keys tested" | tail -5
+    timeout 900 /system/bin/aircrack-ng -w "$W/rockyou.txt" -b "$BSSID" "$OUT" 2>&1 | tr '\r' '\n' | tr -d '\033' | sed 's/\[[0-9;]*[A-Za-z]//g' | grep -aE "KEY FOUND|Passphrase not in|No valid|handshake" | uniq | tail -4
     ;;
   fwm)
     V="$2"
