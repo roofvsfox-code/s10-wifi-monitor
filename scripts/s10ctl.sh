@@ -2,6 +2,17 @@
 # s10ctl — действия для кнопочного пульта (запускать от root)
 BIN=/data/local/tmp/wlcmon2
 W=/data/local/tmp
+hs_verdict() {
+  F="$1"
+  E=$($BIN eapol "$F" 2>/dev/null | sed -n 's/.*eapol=\([0-9]*\).*/\1/p')
+  [ -z "$E" ] && E=0
+  echo "EAPOL=$E"
+  if [ "$E" -ge 2 ]; then
+    echo "РУКОПОЖАТИЕ ЕСТЬ — можно подбирать (кнопка 4)"
+  else
+    echo "РУКОПОЖАТИЯ НЕТ — нужен клиент, который переподключится в момент захвата"
+  fi
+}
 fw_nexmon() {
   chmod 666 /sys/module/dhd/parameters/firmware_path 2>/dev/null
   echo -n bcmdhd_sta.bin > /sys/module/dhd/parameters/firmware_path
@@ -40,6 +51,19 @@ case "$1" in
     /system/bin/ip link set wlan0 up >/dev/null 2>&1
     $BIN scanall
     /system/bin/cmd wifi set-wifi-enabled enabled >/dev/null 2>&1
+    ;;
+  capturehs)
+    BSSID="$2"; CH="$3"; SECS="${4:-60}"; OUT="${5:-$W/capauto.pcap}"
+    /system/bin/cmd wifi set-wifi-enabled disabled >/dev/null 2>&1
+    sleep 3
+    /system/bin/ip link set wlan0 up >/dev/null 2>&1
+    $BIN sdump "$SECS" "$OUT" 2>&1 | tail -2
+    /system/bin/cmd wifi set-wifi-enabled enabled >/dev/null 2>&1
+    hs_verdict "$OUT"
+    ;;
+  checkhs|verdict)
+    F="${2:-$W/capauto.pcap}"
+    hs_verdict "$F"
     ;;
   capture)
     BSSID="$2"; CH="$3"; SECS="${4:-60}"; OUT="${5:-$W/cap.pcap}"

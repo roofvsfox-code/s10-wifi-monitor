@@ -53,14 +53,14 @@ public class MainActivity extends Activity {
 
         LinearLayout row = new LinearLayout(this);
         Button cap = new Button(this);
-        cap.setText("2. Поймать и подобрать");
+        cap.setText("2. Поймать рукопожатие");
         Button deauth = new Button(this);
         deauth.setText("3. Деауты");
         row.addView(cap); row.addView(deauth);
         root.addView(row);
 
         Button crack = new Button(this);
-        crack.setText("4. Подобрать пароль");
+        crack.setText("4. Подобрать пароль (если есть рукопожатие)");
         root.addView(crack);
 
         Button findClients = new Button(this);
@@ -129,7 +129,7 @@ public class MainActivity extends Activity {
         cap.setOnClickListener(v -> {
             String[] n = selected();
             if (n == null) { log.setText("Сначала выбери сеть"); return; }
-            runAsync("auto " + n[0] + " " + n[2] + " 60 /data/local/tmp/capauto.pcap", 900, null);
+            runAsync("capturehs " + n[0] + " " + n[2] + " 60 /data/local/tmp/capauto.pcap", 200, null);
         });
         deauth.setOnClickListener(v -> {
             String[] n = selected();
