@@ -321,9 +321,26 @@ public class MainActivity extends Activity {
             nets.add(new String[]{p[0], p[1], ch});
             labels.add(p[1] + "  (" + p[0] + ", ch " + ch + ")");
         }
-        ArrayAdapter<String> ad = new ArrayAdapter<>(this,
-            android.R.layout.simple_spinner_item, labels);
-        ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        ArrayAdapter<String> ad = new ArrayAdapter<String>(this,
+            android.R.layout.simple_spinner_item, labels) {
+            @Override public View getView(int position, View convertView, android.view.ViewGroup parent) {
+                View v = super.getView(position, convertView, parent);
+                if (v instanceof TextView) {
+                    ((TextView) v).setTextColor(0xFFEDEDED);
+                    ((TextView) v).setTextSize(14);
+                }
+                return v;
+            }
+            @Override public View getDropDownView(int position, View convertView, android.view.ViewGroup parent) {
+                View v = super.getDropDownView(position, convertView, parent);
+                if (v instanceof TextView) {
+                    ((TextView) v).setTextColor(0xFFEDEDED);
+                    ((TextView) v).setTextSize(14);
+                }
+                v.setBackgroundColor(0xFF1F1F1F);
+                return v;
+            }
+        };
         spinner.setAdapter(ad);
         if (nets.isEmpty()) { log.setText("Сети не найдены\n" + out); persist(); }
     }
