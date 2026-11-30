@@ -18,7 +18,7 @@ plus WPA2 handshake capture and offline cracking — on LineageOS 23.2 + Magisk 
 ## Requirements
 
 - Samsung **Galaxy S10+** SM-G975F (beyond2lte, Exynos 9820), Wi-Fi chip **BCM4375b1**
-  (the repository name `s10-wifi-monitor` is shorthand; the target device is **S10+**, not S10/S10e)
+  (repository: https://github.com/FoxVs/s10-wifi — the target device is **S10+**, not S10/S10e)
 - LineageOS 23.2 (Android 16), Magisk 30.7, NetHunter kernel 4.14.356-v0lk3n
 - Samsung monitor firmware **18.41.117 (B1 Monitor)** at `/vendor/firmware/bcmdhd_mon.bin_b1`
 - **Original (unpatched) kernel** — a "NOP the FRAME_802_11 check" patch breaks RX, see docs/FINDINGS.md
