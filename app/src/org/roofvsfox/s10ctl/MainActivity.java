@@ -48,12 +48,17 @@ public class MainActivity extends Activity {
         controlsScroll.addView(controls);
 
         TextView hints = new TextView(this);
-        hints.setText("1 — скан сетей; 2 — поймать рукопожатие; 3 — отключить всех от сети (деаут);\n"
-            + "4 — подобрать пароль; 5 — найти подключённые устройства; 6/7 — переподключить всех/выбранное;\n"
-            + "8/9 — держать отключёнными (цикл деаутов); 10 — стоп. Галочки — для групповых действий.");
+        hints.setText("1 скан · 2 поймать рукопожатие · 3 отключить всю сеть · 4 подобрать пароль · 5 найти устройства\n"
+            + "6/7 отключить всех/выбранное ОДИН РАЗ — клиент выбьет, он переподключится сам\n"
+            + "8/9 держать отключёнными — деауты повторяются, пока не нажмёшь 10 «Стоп»\n"
+            + "галочки — чтобы отключить/держать несколько устройств сразу");
         hints.setTextSize(11);
         hints.setTextColor(Color.DKGRAY);
         controls.addView(hints);
+
+        Button stop = new Button(this);
+        stop.setText("10. СТОП — прекратить деауты");
+        controls.addView(stop);
 
         Button scan = new Button(this);
         scan.setText("1. Сканировать сети");
@@ -66,7 +71,7 @@ public class MainActivity extends Activity {
         Button cap = new Button(this);
         cap.setText("2. Поймать рукопожатие");
         Button deauth = new Button(this);
-        deauth.setText("3. Отключить всех от сети");
+        deauth.setText("3. Отключить всю сеть");
         row.addView(cap); row.addView(deauth);
         controls.addView(row);
 
@@ -104,28 +109,26 @@ public class MainActivity extends Activity {
 
         LinearLayout row2 = new LinearLayout(this);
         Button kickAll = new Button(this);
-        kickAll.setText("6. Переподключить всех");
+        kickAll.setText("6. Отключить всех (раз)");
         Button kickOne = new Button(this);
-        kickOne.setText("7. Выбранное");
+        kickOne.setText("7. Отключить выбранное (раз)");
         row2.addView(kickAll); row2.addView(kickOne);
         controls.addView(row2);
 
         LinearLayout row3 = new LinearLayout(this);
         Button kickChecked = new Button(this);
-        kickChecked.setText("Переподключить отмеченные");
+        kickChecked.setText("Отключить отмеченные (раз)");
         Button holdChecked = new Button(this);
-        holdChecked.setText("Держать отмеченные");
+        holdChecked.setText("Держать отмеченные (цикл)");
         row3.addView(kickChecked); row3.addView(holdChecked);
         controls.addView(row3);
 
         LinearLayout row4 = new LinearLayout(this);
         Button holdAll = new Button(this);
-        holdAll.setText("8. Держать всех");
+        holdAll.setText("8. Держать всех (цикл)");
         Button holdOne = new Button(this);
-        holdOne.setText("9. Выбранное");
-        Button stop = new Button(this);
-        stop.setText("10. Стоп");
-        row4.addView(holdAll); row4.addView(holdOne); row4.addView(stop);
+        holdOne.setText("9. Держать выбранное (цикл)");
+        row4.addView(holdAll); row4.addView(holdOne);
         controls.addView(row4);
 
         root.addView(controlsScroll, new LinearLayout.LayoutParams(
