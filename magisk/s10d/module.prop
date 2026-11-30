@@ -1,0 +1,6 @@
+id=s10d
+name=s10d root daemon
+version=1.0
+versionCode=1
+author=roofvsfox-code
+description=Root daemon for S10 Wi-Fi app (file-based commands)
