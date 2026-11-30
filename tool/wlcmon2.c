@@ -410,7 +410,7 @@ static int file_exists(const char *p) {
     if (fd >= 0) { sc3(57, fd, 0, 0); return 1; }
     return 0;
 }
-static void hold_run(long s, const char *bssidhex, const char *list, long secs, const char *stopfile) {
+static void hold_run(long s, const char *bssidhex, const char *list, long secs, const char *stopfile, long period_ms) {
     unsigned char bssid[6];
     if (!mac_parse(bssidhex, bssid)) { puts_("bad bssid\n"); return; }
     char ifr[64]; mk_ifr(ifr, "wlan0");
@@ -455,7 +455,8 @@ static void hold_run(long s, const char *bssidhex, const char *list, long secs, 
             if (do_inject(s, fr, 26, 0) == 0) ok++;
         }
         rounds++;
-        long sl[2]; sl[0] = 1; sl[1] = 0; sc3(101, (long)sl, 0, 0);  /* nanosleep 1s */
+        long sl[2]; sl[0] = period_ms / 1000; sl[1] = (period_ms % 1000) * 1000000L;
+        sc3(101, (long)sl, 0, 0);
     }
     int zero = 0;
     struct wl_ioctl off; off.cmd = 108; off.buf = &zero; off.len = 4; off.set = 1; off.used = 0; off.needed = 0; off.driver = 0;
@@ -723,7 +724,8 @@ __attribute__((used)) void start_c(long *p) {
         const char *l = argc > 3 ? argv[3] : "";
         long secs = argc > 4 ? atoi_(argv[4]) : 20;
         const char *sf = argc > 5 ? argv[5] : "";
-        hold_run(s, b, l, secs, sf);
+        long period = argc > 6 ? atoi_(argv[6]) : 1000;
+        hold_run(s, b, l, secs, sf, period);
         sc3(93, 0, 0, 0);
     }
     if (eq_(argv[1], "clients")) {

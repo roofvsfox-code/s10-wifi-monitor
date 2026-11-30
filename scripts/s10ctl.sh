@@ -282,7 +282,7 @@ case "$1" in
     if [ "$MODE" = "all" ]; then KICK="$LIST"; else KICK="$LIST"; fi
     echo "hold mode=$MODE bssid=$BSSID dur=$DUR kick=$KICK"
     rm -f "$APPD/stop" 2>/dev/null
-    $BIN hold "$BSSID" "$KICK" "$DUR" "$APPD/stop" 2>&1 | tail -2
+    $BIN hold "$BSSID" "$KICK" "$DUR" "$APPD/stop" 400 2>&1 | tail -2
     echo done
     ;;
   inj3)
