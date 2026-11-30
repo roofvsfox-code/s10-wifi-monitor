@@ -15,6 +15,7 @@ public class MainActivity extends Activity {
     private ScrollView cxScroll;
     private TextView badge;
     private TextView progress;
+    private TextView clientsInfo;
     private TextView log;
     private Spinner spinner;
     private Spinner clientSpinner;
@@ -102,6 +103,19 @@ public class MainActivity extends Activity {
         clientSpinner = new Spinner(this);
         controls.addView(clientSpinner);
 
+        LinearLayout cinfo = new LinearLayout(this);
+        cinfo.setOrientation(LinearLayout.HORIZONTAL);
+        clientsInfo = new TextView(this);
+        clientsInfo.setTextSize(11);
+        clientsInfo.setTextColor(Color.DKGRAY);
+        clientsInfo.setText("Список пуст — нажми 5, чтобы найти устройства");
+        cinfo.addView(clientsInfo, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        Button clearClients = new Button(this);
+        clearClients.setText("Очистить");
+        clearClients.setTextSize(11);
+        cinfo.addView(clearClients);
+        controls.addView(cinfo);
+
         ScrollView cscroll = new ScrollView(this);
         cscroll.setId(0x1234);
         cxScroll = cscroll;
@@ -166,11 +180,6 @@ public class MainActivity extends Activity {
         }
         setContentView(root);
 
-        String savedClients = prefs.getString("clients", "");
-        if (!savedClients.isEmpty()) {
-            for (String m : savedClients.split(",")) if (!m.trim().isEmpty()) clients.add(m.trim());
-            buildClientRows();
-        }
         String savedLog = prefs.getString("last_log", "");
         if (!savedLog.isEmpty()) log.setText(savedLog);
         String bt = prefs.getString("badge_text", null);
@@ -179,6 +188,15 @@ public class MainActivity extends Activity {
             badge.setBackgroundColor(prefs.getInt("badge_color", 0xFF616161));
         }
 
+        clearClients.setOnClickListener(v -> {
+            clients.clear();
+            prefs.edit().remove("clients").remove("clients_time").apply();
+            clientsInfo.setText("Список пуст — нажми 5, чтобы найти устройства");
+            checks.removeAllViews();
+            clientChecks.clear();
+            if (cxScroll != null) cxScroll.setVisibility(android.view.View.GONE);
+            clientsInfo.setText("Список очищен");
+        });
         scan.setOnClickListener(v -> runAsync("scan", 150, this::fillNets));
         cap.setOnClickListener(v -> {
             String[] n = selected();
@@ -342,7 +360,10 @@ public class MainActivity extends Activity {
             android.R.layout.simple_spinner_item, labels);
         ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         clientSpinner.setAdapter(ad);
-        prefs.edit().putString("clients", join(clients)).apply();
+        String tm = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+            .format(new java.util.Date());
+        prefs.edit().putString("clients", join(clients)).putString("clients_time", tm).apply();
+        if (clientsInfo != null) clientsInfo.setText("Найдено устройств: " + clients.size() + " (в " + tm + ")");
         buildClientRows();
     }
 
