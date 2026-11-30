@@ -145,6 +145,10 @@ case "$1" in
         IFS=$OLDIFS
       elif [ "$MODE" = "one" ]; then
         deauth_send "$BSSID" "$LIST" 2
+      elif [ "$MODE" = "list" ]; then
+        OLDIFS=$IFS; IFS=','
+        for M in $LIST; do [ -n "$M" ] && deauth_send "$BSSID" "$M" 1; done
+        IFS=$OLDIFS
       fi
       CY=$((CY+1))
       sleep 0.2
@@ -165,6 +169,16 @@ case "$1" in
     IFS=$OLDIFS
     fw_monitor
     echo "done"
+    ;;
+  kickmulti)
+    BSSID="$2"; LIST="$3"; N="${4:-10}"
+    echo "kickmulti bssid=$BSSID n=$N list=$LIST"
+    fw_nexmon
+    OLDIFS=$IFS; IFS=','
+    for M in $LIST; do [ -n "$M" ] && { echo "kick $M"; deauth_send "$BSSID" "$M" "$N"; }; done
+    IFS=$OLDIFS
+    fw_monitor
+    echo done
     ;;
   kick)
     BSSID="$2"; CLIENT="$3"; N="${4:-10}"
@@ -212,6 +226,10 @@ case "$1" in
         IFS=$OLDIFS
       elif [ "$MODE" = "one" ]; then
         deauth_send "$BSSID" "$LIST" 2
+      elif [ "$MODE" = "list" ]; then
+        OLDIFS=$IFS; IFS=','
+        for M in $LIST; do [ -n "$M" ] && deauth_send "$BSSID" "$M" 1; done
+        IFS=$OLDIFS
       fi
       CY=$((CY+1)); sleep 1.0
     done
