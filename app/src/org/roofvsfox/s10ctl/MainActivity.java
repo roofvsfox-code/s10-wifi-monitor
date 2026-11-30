@@ -12,6 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends Activity {
+    private ScrollView cxScroll;
+    private TextView badge;
     private TextView log;
     private Spinner spinner;
     private Spinner clientSpinner;
@@ -31,51 +33,63 @@ public class MainActivity extends Activity {
         int pad = (int)(8 * getResources().getDisplayMetrics().density);
         root.setPadding(pad, pad, pad, pad);
 
-        TextView title = new TextView(this);
-        title.setText("S10 Wi-Fi");
-        title.setTextSize(20);
-        root.addView(title);
+        badge = new TextView(this);
+        badge.setText("Рукопожатие не поймано");
+        badge.setTextColor(Color.WHITE);
+        badge.setTextSize(14);
+        badge.setGravity(Gravity.CENTER);
+        badge.setPadding(pad, pad, pad, pad);
+        badge.setBackgroundColor(0xFF616161);
+        root.addView(badge);
+
+        ScrollView controlsScroll = new ScrollView(this);
+        LinearLayout controls = new LinearLayout(this);
+        controls.setOrientation(LinearLayout.VERTICAL);
+        controlsScroll.addView(controls);
 
         TextView hints = new TextView(this);
-        hints.setText("1 скан сетей · 2 захват и подбор · 3 деаут сети · 4 подбор по дампу\n"
-            + "5 найти устройства · 6/7 переподключить всех/одно\n"
-            + "8/9 держать (постоянные деауты) · 10 стоп · отметь галочками для групповых действий");
+        hints.setText("1 — скан сетей; 2 — поймать рукопожатие; 3 — отключить всех от сети (деаут);\n"
+            + "4 — подобрать пароль; 5 — найти подключённые устройства; 6/7 — переподключить всех/выбранное;\n"
+            + "8/9 — держать отключёнными (цикл деаутов); 10 — стоп. Галочки — для групповых действий.");
         hints.setTextSize(11);
         hints.setTextColor(Color.DKGRAY);
-        root.addView(hints);
+        controls.addView(hints);
 
         Button scan = new Button(this);
         scan.setText("1. Сканировать сети");
-        root.addView(scan);
+        controls.addView(scan);
 
         spinner = new Spinner(this);
-        root.addView(spinner);
+        controls.addView(spinner);
 
         LinearLayout row = new LinearLayout(this);
         Button cap = new Button(this);
         cap.setText("2. Поймать рукопожатие");
         Button deauth = new Button(this);
-        deauth.setText("3. Деауты");
+        deauth.setText("3. Отключить всех от сети");
         row.addView(cap); row.addView(deauth);
-        root.addView(row);
+        controls.addView(row);
 
         Button crack = new Button(this);
-        crack.setText("4. Подобрать пароль (если есть рукопожатие)");
-        root.addView(crack);
+        crack.setText("4. Подобрать пароль");
+        controls.addView(crack);
 
         Button findClients = new Button(this);
-        findClients.setText("5. Найти устройства в сети");
-        root.addView(findClients);
+        findClients.setText("5. Найти подключённые устройства");
+        controls.addView(findClients);
 
         clientSpinner = new Spinner(this);
-        root.addView(clientSpinner);
+        controls.addView(clientSpinner);
 
         ScrollView cscroll = new ScrollView(this);
+        cscroll.setId(0x1234);
+        cxScroll = cscroll;
         checks = new LinearLayout(this);
         checks.setOrientation(LinearLayout.VERTICAL);
         cscroll.addView(checks);
-        root.addView(cscroll, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 380));
+        cscroll.setVisibility(android.view.View.GONE);
+        controls.addView(cscroll, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 260));
 
         LinearLayout noteRow = new LinearLayout(this);
         noteInput = new EditText(this);
@@ -86,50 +100,58 @@ public class MainActivity extends Activity {
         noteRow.addView(noteInput, new LinearLayout.LayoutParams(0,
             LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         noteRow.addView(saveNote);
-        root.addView(noteRow);
+        controls.addView(noteRow);
 
         LinearLayout row2 = new LinearLayout(this);
         Button kickAll = new Button(this);
         kickAll.setText("6. Переподключить всех");
         Button kickOne = new Button(this);
-        kickOne.setText("7. Это");
+        kickOne.setText("7. Выбранное");
         row2.addView(kickAll); row2.addView(kickOne);
-        root.addView(row2);
+        controls.addView(row2);
 
         LinearLayout row3 = new LinearLayout(this);
         Button kickChecked = new Button(this);
-        kickChecked.setText("Отключить отмеченные");
+        kickChecked.setText("Переподключить отмеченные");
         Button holdChecked = new Button(this);
         holdChecked.setText("Держать отмеченные");
         row3.addView(kickChecked); row3.addView(holdChecked);
-        root.addView(row3);
+        controls.addView(row3);
 
         LinearLayout row4 = new LinearLayout(this);
         Button holdAll = new Button(this);
         holdAll.setText("8. Держать всех");
         Button holdOne = new Button(this);
-        holdOne.setText("9. Это");
+        holdOne.setText("9. Выбранное");
         Button stop = new Button(this);
         stop.setText("10. Стоп");
         row4.addView(holdAll); row4.addView(holdOne); row4.addView(stop);
-        root.addView(row4);
+        controls.addView(row4);
+
+        root.addView(controlsScroll, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
         log = new TextView(this);
         log.setTextColor(Color.WHITE);
         log.setTextSize(10);
         log.setBackgroundColor(Color.BLACK);
         ScrollView sc = new ScrollView(this);
+        sc.setBackgroundColor(Color.BLACK);
         sc.addView(log);
         root.addView(sc, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+            LinearLayout.LayoutParams.MATCH_PARENT, 420));
 
+        for (int i = 0; i < controls.getChildCount(); i++) {
+            android.view.View v = controls.getChildAt(i);
+            if (v instanceof Button) ((Button) v).setTextSize(12);
+        }
         setContentView(root);
 
         scan.setOnClickListener(v -> runAsync("scan", 150, this::fillNets));
         cap.setOnClickListener(v -> {
             String[] n = selected();
             if (n == null) { log.setText("Сначала выбери сеть"); return; }
-            runAsync("capturehs " + n[0] + " " + n[2] + " 60 /data/local/tmp/capauto.pcap", 200, null);
+            runAsync("capturehs " + n[0] + " " + n[2] + " 60 /data/local/tmp/capauto.pcap", 200, this::badgeHandshake);
         });
         deauth.setOnClickListener(v -> {
             String[] n = selected();
@@ -139,7 +161,7 @@ public class MainActivity extends Activity {
         crack.setOnClickListener(v -> {
             String[] n = selected();
             if (n == null) { log.setText("Сначала выбери сеть"); return; }
-            runAsync("crack /data/local/tmp/capauto.pcap " + n[0], 900, null);
+            runAsync("crack /data/local/tmp/capauto.pcap " + n[0], 900, this::badgeCrack);
         });
         findClients.setOnClickListener(v -> {
             String[] n = selected();
@@ -192,6 +214,27 @@ public class MainActivity extends Activity {
                 log.setText("Стоп-сигнал отправлен");
             } catch (Exception ex) { log.setText("EXC: " + ex); }
         });
+    }
+
+    private void badgeHandshake(String out) {
+        java.util.regex.Matcher m = java.util.regex.Pattern
+            .compile("EAPOL=(\\d+)").matcher(out == null ? "" : out);
+        int n = m.find() ? Integer.parseInt(m.group(1)) : 0;
+        if (n >= 2) setBadge("Рукопожатие поймано (EAPOL=" + n + ") — можно подбирать", 0xFF2E7D32);
+        else if (out != null && out.contains("EAPOL=0")) setBadge("Рукопожатия нет — нужен клиент, который переподключится", 0xFFC62828);
+        else setBadge("Рукопожатие не поймано", 0xFF616161);
+    }
+
+    private void badgeCrack(String out) {
+        if (out != null && out.contains("KEY FOUND"))
+            setBadge("Пароль найден — смотри лог ниже", 0xFF2E7D32);
+        else if (out != null && (out.contains("Passphrase not in") || out.contains("No valid")))
+            setBadge("Рукопожатие есть, но пароля нет в словаре", 0xFFF9A825);
+    }
+
+    private void setBadge(String text, int color) {
+        badge.setText(text);
+        badge.setBackgroundColor(color);
     }
 
     private String[] selected() {
@@ -256,6 +299,7 @@ public class MainActivity extends Activity {
         clientSpinner.setAdapter(ad);
         checks.removeAllViews();
         clientChecks.clear();
+        if (cxScroll != null) cxScroll.setVisibility(clients.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
         for (String mac : clients) {
             String note = prefs.getString("note_" + mac, "");
             CheckBox cb = new CheckBox(this);
