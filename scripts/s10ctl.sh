@@ -53,12 +53,21 @@ case "$1" in
     /system/bin/cmd wifi set-wifi-enabled enabled >/dev/null 2>&1
     ;;
   capturehs)
-    BSSID="$2"; CH="$3"; SECS="${4:-60}"; OUT="${5:-$W/capauto.pcap}"
-    /system/bin/cmd wifi set-wifi-enabled disabled >/dev/null 2>&1
-    sleep 3
-    /system/bin/ip link set wlan0 up >/dev/null 2>&1
-    $BIN sdump "$SECS" "$OUT" 2>&1 | tail -2
-    /system/bin/cmd wifi set-wifi-enabled enabled >/dev/null 2>&1
+    BSSID="$2"; CH="$3"; SECS="${4:-60}"; OUT="${5:-$W/capauto.pcap}"; TRIES="${6:-1}"
+    A=0; E=0
+    while [ "$A" -lt "$TRIES" ]; do
+      A=$((A+1))
+      echo "--- попытка $A из $TRIES ---"
+      /system/bin/cmd wifi set-wifi-enabled disabled >/dev/null 2>&1
+      sleep 3
+      /system/bin/ip link set wlan0 up >/dev/null 2>&1
+      $BIN sdump "$SECS" "$OUT" 2>&1 | tail -2
+      /system/bin/cmd wifi set-wifi-enabled enabled >/dev/null 2>&1
+      E=$($BIN eapol "$OUT" 2>/dev/null | sed -n 's/.*eapol=\([0-9]*\).*/\1/p')
+      [ -z "$E" ] && E=0
+      echo "попытка $A: EAPOL=$E"
+      if [ "$E" -ge 2 ]; then break; fi
+    done
     hs_verdict "$OUT"
     ;;
   checkhs|verdict)
