@@ -64,6 +64,17 @@ public class MainActivity extends Activity {
         row2.addView(kickAll); row2.addView(kickOne);
         root.addView(row2);
 
+        LinearLayout row3 = new LinearLayout(this);
+        row3.setOrientation(LinearLayout.HORIZONTAL);
+        Button holdAll = new Button(this);
+        holdAll.setText("8. Держать всех");
+        Button holdOne = new Button(this);
+        holdOne.setText("9. Держать это");
+        Button stop = new Button(this);
+        stop.setText("10. Стоп");
+        row3.addView(holdAll); row3.addView(holdOne); row3.addView(stop);
+        root.addView(row3);
+
         log = new TextView(this);
         log.setTextColor(Color.WHITE);
         log.setTextSize(11);
@@ -103,6 +114,27 @@ public class MainActivity extends Activity {
             }
             String mac = clients.get(clientSpinner.getSelectedItemPosition());
             runAsync("kick " + n[0] + " " + mac + " 10", 150, null);
+        });
+        holdAll.setOnClickListener(v -> {
+            String[] n = selected();
+            if (n == null) { log.setText("Сначала выбери сеть"); return; }
+            runAsync("hold all " + n[0] + " " + join(clients) + " 600", 660, null);
+        });
+        holdOne.setOnClickListener(v -> {
+            String[] n = selected();
+            if (n == null || clientSpinner == null || clientSpinner.getSelectedItemPosition() < 0) {
+                log.setText("Сначала найди устройства"); return;
+            }
+            String mac = clients.get(clientSpinner.getSelectedItemPosition());
+            runAsync("hold one " + n[0] + " " + mac + " 600", 660, null);
+        });
+        stop.setOnClickListener(v -> {
+            try {
+                File f = new File(appDir(), "stop");
+                FileWriter w = new FileWriter(f);
+                w.write("1"); w.close();
+                log.setText("Стоп-сигнал отправлен");
+            } catch (Exception ex) { log.setText("EXC: " + ex); }
         });
         crack.setOnClickListener(v -> {
             String[] n = selected();
