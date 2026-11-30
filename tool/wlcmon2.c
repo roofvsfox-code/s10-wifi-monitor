@@ -240,18 +240,38 @@ static int mem6(const unsigned char *a, const unsigned char *b) {
     for (int i = 0; i < 6; i++) if (a[i] != b[i]) return 0;
     return 1;
 }
-static void parse_client(const unsigned char *pkt, long len, const unsigned char *bssid, struct cl_ent *arr, int *n) {
+static int slen_(const char *s) { int i = 0; while (s[i]) i++; return i; }
+static void parse_client(const unsigned char *pkt, long len, const unsigned char *bssid, const char *want_ssid, struct cl_ent *arr, int *n) {
     if (len < 4) return;
     int rt = pkt[2] | (pkt[3] << 8);
     if (rt < 8 || rt + 24 > len) return;
     const unsigned char *f = pkt + rt;
     int type = (f[0] >> 2) & 3;
-    if (type != 2) return;
     const unsigned char *a1 = f + 4, *a2 = f + 10, *a3 = f + 16;
     const unsigned char *cl = 0;
-    if (mem6(a2, bssid)) cl = a1;
-    else if (mem6(a1, bssid)) cl = a2;
-    else if (mem6(a3, bssid)) cl = a1;
+    if (type == 2) {
+        if (mem6(a2, bssid)) cl = a1;
+        else if (mem6(a1, bssid)) cl = a2;
+        else if (mem6(a3, bssid)) cl = a1;
+    } else if (type == 0) {
+        int sub = (f[0] >> 4) & 15;
+        if (sub == 0 || sub == 2 || sub == 11 || sub == 1) {  /* assoc/reassoc/auth */
+            if (mem6(a1, bssid) || mem6(a3, bssid)) cl = a2;
+        } else if (sub == 4 && want_ssid && want_ssid[0]) {   /* probe request: ищем свою сеть */
+            int pos = 24;
+            while (pos + 2 <= len - rt) {
+                int id = f[pos], il = f[pos + 1];
+                if (pos + 2 + il > len - rt) break;
+                if (id == 0 && il == slen_(want_ssid)) {
+                    int same = 1;
+                    for (int k = 0; k < il; k++) if ((char)f[pos + 2 + k] != want_ssid[k]) { same = 0; break; }
+                    if (same) { cl = a2; break; }
+                }
+                pos += 2 + il;
+            }
+        }
+    }
+    if (!cl) return;
     if (!cl) return;
     if (cl[0] & 1) return;
     if (mem6(cl, bssid)) return;
@@ -260,7 +280,7 @@ static void parse_client(const unsigned char *pkt, long len, const unsigned char
     for (int i = 0; i < 6; i++) arr[*n].mac[i] = cl[i];
     (*n)++;
 }
-static void clients_run(long s, const char *bssidhex, long ch, long secs) {
+static void clients_run(long s, const char *bssidhex, long ch, long secs, const char *want_ssid) {
     unsigned char bssid[6];
     int k = 0;
     for (int i = 0; bssidhex[i] && k < 6; i++) {
@@ -278,6 +298,9 @@ static void clients_run(long s, const char *bssidhex, long ch, long secs) {
     struct wl_ioctl ci; ci.cmd = 30; ci.buf = &chv; ci.len = 4; ci.set = 1; ci.used = 0; ci.needed = 0; ci.driver = 0;
     wl_call(s, ifr, &ci);
     puts_("mon="); nums(wl_call(s, ifr, &on)); puts_("\n");
+    int two = 2;
+    struct wl_ioctl nx; nx.cmd = 0x613; nx.buf = &two; nx.len = 4; nx.set = 1; nx.used = 0; nx.needed = 0; nx.driver = 0;
+    wl_call(s, ifr, &nx);
     long ts[2]; ts[0] = 1; ts[1] = 0; sc3(101, 0, (long)ts, 0);
     puts_("up="); nums(if_up(s, "radiotap0", 1)); puts_("\n");
     char cf[64]; mk_ifr(cf, "radiotap0");
@@ -297,7 +320,7 @@ static void clients_run(long s, const char *bssidhex, long ch, long secs) {
         sc3(113, 1, (long)tbuf, 0);
         if (tbuf[0] - start >= secs) break;
         long r = sc3(63, pf, (long)pkt, 2048);
-        if (r > 0) parse_client((unsigned char *)pkt, r, bssid, arr, &n);
+        if (r > 0) parse_client((unsigned char *)pkt, r, bssid, want_ssid, arr, &n);
     }
     sc3(57, pf, 0, 0);
     int zero = 0;
@@ -707,7 +730,8 @@ __attribute__((used)) void start_c(long *p) {
         const char *b = argc > 2 ? argv[2] : "88:9e:96:8a:c7:0e";
         long ch = argc > 3 ? atoi_(argv[3]) : 11;
         long secs = argc > 4 ? atoi_(argv[4]) : 20;
-        clients_run(s, b, ch, secs);
+        const char *ss = argc > 5 ? argv[5] : "";
+        clients_run(s, b, ch, secs, ss);
         sc3(93, 0, 0, 0);
     }
     if (eq_(argv[1], "cap")) {

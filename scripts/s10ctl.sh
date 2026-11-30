@@ -200,11 +200,11 @@ case "$1" in
     timeout 900 /system/bin/aircrack-ng -w "$W/rockyou.txt" -b "$BSSID" "$OUT" 2>&1 | tr '\r' '\n' | tr -d '\033' | sed 's/\[[0-9;]*[A-Za-z]//g' | grep -aE "KEY FOUND|Passphrase not in|No valid|handshake" | uniq | tail -4
     ;;
   clients)
-    BSSID="$2"; CH="$3"; SECS="${4:-20}"
+    BSSID="$2"; CH="$3"; SECS="${4:-35}"; SSID="$5"
     /system/bin/cmd wifi set-wifi-enabled disabled >/dev/null 2>&1
     sleep 3
     /system/bin/ip link set wlan0 up >/dev/null 2>&1
-    $BIN clients "$BSSID" "$CH" "$SECS" 2>&1
+    $BIN clients "$BSSID" "$CH" "$SECS" "$SSID" 2>&1
     /system/bin/cmd wifi set-wifi-enabled enabled >/dev/null 2>&1
     ;;
   flood)

@@ -183,7 +183,7 @@ public class MainActivity extends Activity {
         findClients.setOnClickListener(v -> {
             String[] n = selected();
             if (n == null) { log.setText("Сначала выбери сеть"); return; }
-            runAsync("clients " + n[0] + " " + n[2] + " 20", 120, this::fillClients);
+            runAsync("clients " + n[0] + " " + n[2] + " 35 " + n[1].replace(" ", "_"), 160, this::fillClients);
         });
         kickAll.setOnClickListener(v -> {
             String[] n = selected();
