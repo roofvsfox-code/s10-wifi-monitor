@@ -110,7 +110,11 @@ adb shell 'echo scan > /data/local/tmp/s10cmd; sleep 50; cat /data/local/tmp/s10
 ```
 
 Команды скрипта `scripts/s10ctl.sh`: `scan`, `capture <bssid> <канал> <сек> <файл>`,
-`deauth <bssid> <n>`, `crack <файл> <bssid>`, `fw`, `sys`.
+`auto <bssid> <канал> <сек> <файл>` (захват + подбор сразу), `deauth <bssid> [клиент] [n]`,
+`crack <файл> <bssid>`, `fw`, `sys`.
+
+Кнопка «Поймать и подобрать» в приложении запускает именно `auto`: монитор → pcap →
+`aircrack-ng` с rockyou, всё на телефоне.
 
 Важно: перед монитором Wi-Fi надо выключить и поднять интерфейс вручную
 (`cmd wifi set-wifi-enabled disabled; ip link set wlan0 up`) — тогда драйвер
