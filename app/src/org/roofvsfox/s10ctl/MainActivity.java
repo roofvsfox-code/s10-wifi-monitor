@@ -46,8 +46,12 @@ public class MainActivity extends Activity {
         root.addView(badge);
 
         progress = new TextView(this);
-        progress.setTextSize(12);
-        progress.setTextColor(Color.DKGRAY);
+        progress.setTextSize(18);
+        progress.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        progress.setTextColor(Color.WHITE);
+        progress.setGravity(Gravity.CENTER);
+        progress.setPadding(pad, pad, pad, pad);
+        progress.setBackgroundColor(0xFFFF6D00);
         progress.setVisibility(android.view.View.GONE);
         root.addView(progress);
 
@@ -367,7 +371,7 @@ public class MainActivity extends Activity {
         final Runnable[] tick = new Runnable[1];
         tick[0] = () -> {
             long el = (System.currentTimeMillis() - t0) / 1000;
-            progress.setText("⏳ выполняется: " + name + "  •  " + el + " с");
+            progress.setText("⏳ ВЫПОЛНЯЕТСЯ  " + el + " с\n" + name);
             if (busy) ticker.postDelayed(tick[0], 1000);
         };
         ticker.post(tick[0]);
