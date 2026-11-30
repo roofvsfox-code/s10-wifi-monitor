@@ -143,9 +143,9 @@ public class MainActivity extends Activity {
         log = new TextView(this);
         log.setTextColor(Color.WHITE);
         log.setTextSize(10);
-        log.setBackgroundColor(Color.BLACK);
+        log.setBackgroundColor(0xFF0E1B2C);
         ScrollView sc = new ScrollView(this);
-        sc.setBackgroundColor(Color.BLACK);
+        sc.setBackgroundColor(0xFF0E1B2C);
         sc.addView(log);
         root.addView(sc, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 420));
