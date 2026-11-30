@@ -150,6 +150,14 @@ public class MainActivity extends Activity {
         }
         setContentView(root);
 
+        String savedLog = prefs.getString("last_log", "");
+        if (!savedLog.isEmpty()) log.setText(savedLog);
+        String bt = prefs.getString("badge_text", null);
+        if (bt != null) {
+            badge.setText(bt);
+            badge.setBackgroundColor(prefs.getInt("badge_color", 0xFF616161));
+        }
+
         scan.setOnClickListener(v -> runAsync("scan", 150, this::fillNets));
         cap.setOnClickListener(v -> {
             String[] n = selected();
@@ -238,6 +246,13 @@ public class MainActivity extends Activity {
     private void setBadge(String text, int color) {
         badge.setText(text);
         badge.setBackgroundColor(color);
+        prefs.edit().putString("badge_text", text).putInt("badge_color", color).apply();
+    }
+
+    private void persist() {
+        String t = log.getText().toString();
+        if (t.length() > 12000) t = t.substring(t.length() - 12000);
+        prefs.edit().putString("last_log", t).apply();
     }
 
     private String[] selected() {
@@ -279,7 +294,7 @@ public class MainActivity extends Activity {
             android.R.layout.simple_spinner_item, labels);
         ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinner.setAdapter(ad);
-        if (nets.isEmpty()) log.setText("Сети не найдены\n" + out);
+        if (nets.isEmpty()) { log.setText("Сети не найдены\n" + out); persist(); }
     }
 
     private void fillClients(String out) {
@@ -289,7 +304,7 @@ public class MainActivity extends Activity {
             if (t.matches("[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}")) parsed.add(t);
         }
         if (!parsed.isEmpty()) clients.clear();
-        if (parsed.isEmpty() && clients.isEmpty()) { log.setText("Устройства не найдены\n" + out); return; }
+        if (parsed.isEmpty() && clients.isEmpty()) { log.setText("Устройства не найдены\n" + out); persist(); return; }
         if (!parsed.isEmpty()) clients.addAll(parsed);
         List<String> labels = new ArrayList<>();
         for (String mac : clients) {
@@ -330,6 +345,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (done != null) done.accept(out);
                 log.append("\n" + out);
+                persist();
             });
         }).start();
     }
