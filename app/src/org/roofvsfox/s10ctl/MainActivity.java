@@ -14,6 +14,7 @@ import java.util.List;
 public class MainActivity extends Activity {
     private ScrollView cxScroll;
     private TextView badge;
+    private TextView progress;
     private TextView log;
     private Spinner spinner;
     private Spinner clientSpinner;
@@ -23,6 +24,8 @@ public class MainActivity extends Activity {
     private final List<String> clients = new ArrayList<>();
     private final List<CheckBox> clientChecks = new ArrayList<>();
     private SharedPreferences prefs;
+    private volatile boolean busy = false;
+    private final android.os.Handler ticker = new android.os.Handler(android.os.Looper.getMainLooper());
     private static final String SCRIPT = "/data/local/tmp/s10ctl.sh";
 
     @Override protected void onCreate(Bundle b) {
@@ -41,6 +44,12 @@ public class MainActivity extends Activity {
         badge.setPadding(pad, pad, pad, pad);
         badge.setBackgroundColor(0xFF616161);
         root.addView(badge);
+
+        progress = new TextView(this);
+        progress.setTextSize(12);
+        progress.setTextColor(Color.DKGRAY);
+        progress.setVisibility(android.view.View.GONE);
+        root.addView(progress);
 
         ScrollView controlsScroll = new ScrollView(this);
         LinearLayout controls = new LinearLayout(this);
@@ -347,12 +356,30 @@ public class MainActivity extends Activity {
         runAsync(cmd, 180, done);
     }
     private void runAsync(String cmd, int timeout, java.util.function.Consumer<String> done) {
-        log.setText("$ " + cmd + "\n...");
+        if (busy) {
+            log.append("\n[занято] уже выполняется другая команда — дождись её окончания");
+            return;
+        }
+        busy = true;
+        final long t0 = System.currentTimeMillis();
+        final String name = cmd.length() > 42 ? cmd.substring(0, 42) + "…" : cmd;
+        progress.setVisibility(android.view.View.VISIBLE);
+        final Runnable[] tick = new Runnable[1];
+        tick[0] = () -> {
+            long el = (System.currentTimeMillis() - t0) / 1000;
+            progress.setText("⏳ выполняется: " + name + "  •  " + el + " с");
+            if (busy) ticker.postDelayed(tick[0], 1000);
+        };
+        ticker.post(tick[0]);
+        log.setText("=== " + cmd + " ===\nожидание ответа…");
         new Thread(() -> {
             String out = exec(cmd, timeout);
+            long el = (System.currentTimeMillis() - t0) / 1000;
             runOnUiThread(() -> {
+                busy = false;
+                progress.setVisibility(android.view.View.GONE);
                 if (done != null) done.accept(out);
-                log.append("\n" + out);
+                log.append("\n" + out + "\n=== готово за " + el + " с ===");
                 persist();
             });
         }).start();
