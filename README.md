@@ -46,11 +46,18 @@ plus WPA2 handshake capture and offline cracking — on LineageOS 23.2 + Magisk 
 wlcmon2 sdump 120 /data/local/tmp/mon.pcap 11
 ```
 
-Во время захвата заставьте клиента переподключиться, например с другого телефона:
+Во время захвата клиент сети должен переподключиться. Годится любое устройство,
+которым вы управляете — второй телефон, ноутбук, сам роутер. Кабель не нужен.
+Пример с ноутбука (NetworkManager):
 
 ```sh
-adb shell svc wifi disable; sleep 5; adb shell svc wifi enable
+nmcli connection down FoxVs; sleep 3; nmcli connection up FoxVs
 ```
+
+С телефона-клиента: `adb shell svc wifi disable; sleep 5; adb shell svc wifi enable`.
+
+Подбор можно делать прямо на телефоне (через демон, см. ниже) — `aircrack-ng` и словарь
+`/data/local/tmp/rockyou.txt` уже там.
 
 Подбор:
 
