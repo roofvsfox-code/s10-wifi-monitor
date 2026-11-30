@@ -171,6 +171,9 @@ static void scan_pass(long s, int ch, struct netent *arr, int *n) {
     long rch = wl_call(s, ifr, &ci);
     struct wl_ioctl on; on.cmd = 108; on.buf = &one; on.len = 4; on.set = 1; on.used = 0; on.needed = 0; on.driver = 0;
     long rmon = wl_call(s, ifr, &on);
+    int two = 2;
+    struct wl_ioctl nx; nx.cmd = 0x613; nx.buf = &two; nx.len = 4; nx.set = 1; nx.used = 0; nx.needed = 0; nx.driver = 0;
+    wl_call(s, ifr, &nx);
     dbg_mon = rmon; dbg_ch = rch;
     long ts[2]; ts[0] = 1; ts[1] = 0; sc3(101, 0, (long)ts, 0);
     if_up(s, "radiotap0", 1);
