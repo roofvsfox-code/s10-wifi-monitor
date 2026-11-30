@@ -63,9 +63,9 @@ public class MainActivity extends Activity {
 
         TextView hints = new TextView(this);
         hints.setText("1 скан · 2 поймать рукопожатие (45 с, сам выбивает клиентов деаутами) · 3 отключить всю сеть · 4 подобрать пароль · 5 найти устройства\n"
-            + "6/7 отключить всех/выбранное ОДИН РАЗ — клиент выбьет, он переподключится сам\n"
+            + "6/7 отключить всех / только выбранный в выпадающем списке — ОДИН РАЗ\n"
             + "8/9 держать отключёнными — деауты повторяются, пока не нажмёшь 10 «Стоп»\n"
-            + "галочки — для нескольких устройств; отключение клиентов НЕ стирает пойманное рукопожатие —\n"
+            + "галочки в списке устройств — для отмеченных; стрелка-список — для одного; деауты НЕ стирают рукопожатие —\n"
             + "файл остаётся, кнопка 4 работает по нему в любой момент\n"
             + "чтобы поймать рукопожатие: во время 45-секундного захвата переключи Wi-Fi\n"
             + "на другом устройстве (телефон/ноутбук) — его переподключение попадёт в дамп");
@@ -110,10 +110,6 @@ public class MainActivity extends Activity {
         clientsInfo.setTextColor(Color.DKGRAY);
         clientsInfo.setText("Список пуст — нажми 5, чтобы найти устройства");
         cinfo.addView(clientsInfo, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        Button clearClients = new Button(this);
-        clearClients.setText("Очистить");
-        clearClients.setTextSize(11);
-        cinfo.addView(clearClients);
         controls.addView(cinfo);
 
         ScrollView cscroll = new ScrollView(this);
@@ -141,15 +137,15 @@ public class MainActivity extends Activity {
         Button kickAll = new Button(this);
         kickAll.setText("6. Отключить всех (раз)");
         Button kickOne = new Button(this);
-        kickOne.setText("7. Отключить выбранное (раз)");
+        kickOne.setText("7. Отключить из списка (раз)");
         row2.addView(kickAll); row2.addView(kickOne);
         controls.addView(row2);
 
         LinearLayout row3 = new LinearLayout(this);
         Button kickChecked = new Button(this);
-        kickChecked.setText("Отключить отмеченные (раз)");
+        kickChecked.setText("Отключить отмеченные галочкой (раз)");
         Button holdChecked = new Button(this);
-        holdChecked.setText("Держать отмеченные (цикл)");
+        holdChecked.setText("Держать отмеченные галочкой (цикл)");
         row3.addView(kickChecked); row3.addView(holdChecked);
         controls.addView(row3);
 
@@ -157,7 +153,7 @@ public class MainActivity extends Activity {
         Button holdAll = new Button(this);
         holdAll.setText("8. Держать всех (цикл)");
         Button holdOne = new Button(this);
-        holdOne.setText("9. Держать выбранное (цикл)");
+        holdOne.setText("9. Держать из списка (цикл)");
         row4.addView(holdAll); row4.addView(holdOne);
         controls.addView(row4);
 
@@ -188,15 +184,6 @@ public class MainActivity extends Activity {
             badge.setBackgroundColor(prefs.getInt("badge_color", 0xFF616161));
         }
 
-        clearClients.setOnClickListener(v -> {
-            clients.clear();
-            prefs.edit().remove("clients").remove("clients_time").apply();
-            clientsInfo.setText("Список пуст — нажми 5, чтобы найти устройства");
-            checks.removeAllViews();
-            clientChecks.clear();
-            if (cxScroll != null) cxScroll.setVisibility(android.view.View.GONE);
-            clientsInfo.setText("Список очищен");
-        });
         scan.setOnClickListener(v -> runAsync("scan", 150, this::fillNets));
         cap.setOnClickListener(v -> {
             String[] n = selected();
