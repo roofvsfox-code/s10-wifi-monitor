@@ -62,13 +62,10 @@ public class MainActivity extends Activity {
         controlsScroll.addView(controls);
 
         TextView hints = new TextView(this);
-        hints.setText("1 скан · 2 поймать рукопожатие (45 с, сам выбивает клиентов деаутами) · 3 отключить всю сеть · 4 подобрать пароль · 5 найти устройства\n"
-            + "6 отключить всех — ОДИН РАЗ (клиент выбьет, вернётся сам)\n"
-            + "7 держать всех отключёнными — деауты повторяются, пока не нажмёшь 8 «Стоп»\n"
-            + "галочки в списке устройств — для отмеченных; стрелка-список — для одного; деауты НЕ стирают рукопожатие —\n"
-            + "файл остаётся, кнопка 4 работает по нему в любой момент\n"
-            + "чтобы поймать рукопожатие: во время 45-секундного захвата переключи Wi-Fi\n"
-            + "на другом устройстве (телефон/ноутбук) — его переподключение попадёт в дамп");
+        hints.setText("1 скан · 2 поймать рукопожатие (45 с, само выбивает клиентов) · 3 отключить всю сеть · 4 подобрать пароль\n"
+            + "5 найти устройства · 6 отключить всех (раз) · 7 держать всех (цикл) · 8 стоп\n"
+            + "галочки — чтобы действовать на отмеченные · деауты НЕ стирают пойманное рукопожатие\n"
+            + "для рукопожатия во время захвата переключи Wi-Fi на другом устройстве");
         hints.setTextSize(11);
         hints.setTextColor(Color.DKGRAY);
         controls.addView(hints);
@@ -77,6 +74,7 @@ public class MainActivity extends Activity {
         stop.setText("8. СТОП — прекратить деауты");
         controls.addView(stop);
 
+        section(controls, "СЕТЬ");
         Button scan = new Button(this);
         scan.setText("1. Сканировать сети");
         controls.addView(scan);
@@ -84,18 +82,19 @@ public class MainActivity extends Activity {
         spinner = new Spinner(this);
         controls.addView(spinner);
 
-        LinearLayout row = new LinearLayout(this);
+        section(controls, "ВЗЛОМ");
         Button cap = new Button(this);
         cap.setText("2. Поймать рукопожатие");
+        controls.addView(cap);
         Button deauth = new Button(this);
         deauth.setText("3. Отключить всю сеть");
-        row.addView(cap); row.addView(deauth);
-        controls.addView(row);
+        controls.addView(deauth);
 
         Button crack = new Button(this);
         crack.setText("4. Подобрать пароль");
         controls.addView(crack);
 
+        section(controls, "УСТРОЙСТВА СЕТИ");
         Button findClients = new Button(this);
         findClients.setText("5. Найти подключённые устройства");
         controls.addView(findClients);
@@ -119,25 +118,20 @@ public class MainActivity extends Activity {
         controls.addView(cscroll, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 620));
 
-        LinearLayout row2 = new LinearLayout(this);
         Button kickAll = new Button(this);
         kickAll.setText("6. Отключить всех (раз)");
-        row2.addView(kickAll);
-        controls.addView(row2);
+        controls.addView(kickAll);
 
-        LinearLayout row3 = new LinearLayout(this);
         Button kickChecked = new Button(this);
-        kickChecked.setText("Отключить отмеченные галочкой (раз)");
+        kickChecked.setText("Отключить отмеченные (раз)");
+        controls.addView(kickChecked);
         Button holdChecked = new Button(this);
-        holdChecked.setText("Держать отмеченные галочкой (цикл)");
-        row3.addView(kickChecked); row3.addView(holdChecked);
-        controls.addView(row3);
+        holdChecked.setText("Держать отмеченные (цикл)");
+        controls.addView(holdChecked);
 
-        LinearLayout row4 = new LinearLayout(this);
         Button holdAll = new Button(this);
         holdAll.setText("7. Держать всех (цикл)");
-        row4.addView(holdAll);
-        controls.addView(row4);
+        controls.addView(holdAll);
 
         root.addView(controlsScroll, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -154,7 +148,11 @@ public class MainActivity extends Activity {
 
         for (int i = 0; i < controls.getChildCount(); i++) {
             android.view.View v = controls.getChildAt(i);
-            if (v instanceof Button) ((Button) v).setTextSize(12);
+            if (v instanceof Button) {
+                Button bb = (Button) v;
+                if (bb == stop) styleBtn(bb, 0xFFFFCDD2);
+                else styleBtn(bb, 0xFFE8EAED);
+            }
         }
         setContentView(root);
 
@@ -248,6 +246,34 @@ public class MainActivity extends Activity {
         String t = log.getText().toString();
         if (t.length() > 12000) t = t.substring(t.length() - 12000);
         prefs.edit().putString("last_log", t).apply();
+    }
+
+    private int dp(int v) { return (int)(v * getResources().getDisplayMetrics().density); }
+
+    private void styleBtn(Button b, int bg) {
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setColor(bg);
+        g.setCornerRadius(dp(24));
+        b.setBackground(g);
+        b.setTextSize(13);
+        b.setAllCaps(false);
+        b.setMinHeight(dp(46));
+        b.setPadding(dp(10), dp(10), dp(10), dp(10));
+        b.setTextColor(0xFF202124);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(46));
+        lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+        b.setLayoutParams(lp);
+    }
+
+    private void section(LinearLayout parent, String title) {
+        TextView t = new TextView(this);
+        t.setText(title);
+        t.setTextSize(11);
+        t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        t.setTextColor(0xFF5F6368);
+        t.setPadding(dp(8), dp(10), dp(8), dp(2));
+        parent.addView(t);
     }
 
     private String[] selected() {
