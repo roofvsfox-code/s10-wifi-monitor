@@ -277,12 +277,12 @@ case "$1" in
     done
     ;;
   hold)
-    MODE="$2"; BSSID="$3"; LIST="$4"; DUR="${5:-60}"
+    MODE="$2"; BSSID="$3"; LIST="$4"; DUR="${5:-60}"; CH="${6:-11}"
     APPD=/data/media/0/Android/data/org.roofvsfox.s10ctl/files
     if [ "$MODE" = "all" ]; then KICK="$LIST"; else KICK="$LIST"; fi
     echo "hold mode=$MODE bssid=$BSSID dur=$DUR kick=$KICK"
     rm -f "$APPD/stop" 2>/dev/null
-    $BIN hold "$BSSID" "$KICK" "$DUR" "$APPD/stop" 400 2>&1 | tail -2
+    $BIN hold "$BSSID" "$KICK" "$DUR" "$APPD/stop" 400 "$CH" 2>&1 | tail -2
     echo done
     ;;
   inj3)

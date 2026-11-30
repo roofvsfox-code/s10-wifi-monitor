@@ -202,12 +202,12 @@ public class MainActivity extends Activity {
         holdChecked.setOnClickListener(v -> {
             String list = checkedMacs();
             if (list.isEmpty()) { log.setText("Отметь устройства галочками"); return; }
-            runAsync("hold list " + selected()[0] + " " + list + " 600", 660, null);
+            runAsync("hold list " + selected()[0] + " " + list + " 600 " + selected()[2], 660, null);
         });
         holdAll.setOnClickListener(v -> {
             String[] n = selected();
             if (n == null) { log.setText("Сначала выбери сеть"); return; }
-            runAsync("hold all " + n[0] + " " + join(clients) + " 600", 660, null);
+            runAsync("hold all " + n[0] + " " + join(clients) + " 600 " + n[2], 660, null);
         });
         stop.setOnClickListener(v -> {
             try {
