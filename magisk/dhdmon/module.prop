@@ -1,0 +1,6 @@
+id=dhdmon
+name=dhdmon - Samsung Monitor firmware loader
+version=1.0
+versionCode=1
+author=roofvsfox-code
+description=Loads /vendor/firmware/bcmdhd_mon.bin_b1 (18.41.117 B1 Monitor) at boot for native monitor mode

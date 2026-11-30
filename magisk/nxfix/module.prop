@@ -1,0 +1,6 @@
+id=nxfix
+name=nxfix - libnexmon.so for 64-bit tools
+version=1.0
+versionCode=1
+author=roofvsfox-code
+description=nexmon-s10.zip installs libnexmon.so into /system/lib only, so 64-bit airodump/aireplay cannot preload it. This puts it into /system/lib64.

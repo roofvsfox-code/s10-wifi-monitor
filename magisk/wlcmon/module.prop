@@ -1,0 +1,6 @@
+id=wlcmon
+name=wlmon - Broadcom monitor/inject helper
+version=1.0
+versionCode=1
+author=roofvsfox-code
+description=ARM64 no-libc helper: Samsung FW monitor capture, nexmon monitor switch, frame injection (ioctl 408)

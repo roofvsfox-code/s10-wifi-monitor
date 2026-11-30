@@ -1,0 +1,95 @@
+# Samsung Galaxy S10+ (beyond2lte, BCM4375b1) — мониторинг Wi-Fi на встроенной карте
+
+[English version](README.en.md)
+
+Internal-Wi-Fi monitor mode on the Samsung Galaxy S10+ **without an external USB adapter**,
+plus WPA2 handshake capture and offline cracking — on LineageOS 23.2 + Magisk + Kali NetHunter.
+
+![status](https://img.shields.io/badge/monitor-works-brightgreen)
+![status](https://img.shields.io/badge/handshake%20capture-works-brightgreen)
+![status](https://img.shields.io/badge/injection-nexmon%20FW%20only-yellow)
+
+## Что работает (проверено на живом устройстве)
+
+| Возможность | Статус | Как |
+|---|---|---|
+| Монитор на встроенной карте (радиотап, биконы, данные) | ✅ | мониторная прошивка Samsung `bcmdhd_mon.bin_b1` + драйвер `dhd` |
+| Захват WPA2-рукопожатия | ✅ | `radiotap0` → pcap → 4 EAPOL-кадра |
+| Словарный подбор (`aircrack-ng`) | ✅ | проверен на собственном тестовом стенде (детали не публикуются) |
+| Инъекция кадров (деаут) | ⚠️ | только на nexmon-прошивке, ioctl `408` |
+| Монитор и инъекция одновременно | ❌ | прошивки разные; см. «Ограничения» |
+
+## Железо и софт
+
+- Samsung Galaxy S10+ SM-G975F (beyond2lte, Exynos 9820), чип Wi-Fi **BCM4375b1**
+- LineageOS 23.2 (Android 16), Magisk 30.7, NetHunter kernel 4.14.356-v0lk3n
+- Samsung monitor firmware **18.41.117 (B1 Monitor)** из `/vendor/firmware/bcmdhd_mon.bin_b1`
+- Original (unpatched) kernel required — see docs/FINDINGS.md
+
+## Установка
+
+1. Magisk-модуль `magisk/dhdmon` — загружает мониторную прошивку Samsung при старте
+   (пишет `bcmdhd_mon.bin` в `/sys/module/dhd/parameters/firmware_path`).
+2. Magisk-модуль `magisk/wlcmon` — кладёт утилиту `wlcmon2` в `/system/bin`.
+3. Для nexmon-пути: установите nexmon-модуль (например, `nexmon-s10.zip`) и `magisk/nxfix`
+   — он добавляет `libnexmon.so` в `/system/lib64` (без этого 64-битные `airodump-ng`/`aireplay-ng`
+   не стартуют).
+4. Перезагрузка.
+
+## Использование
+
+### Монитор и рукопожатие (Samsung FW)
+
+```sh
+# на телефоне, из root-контекста (Magisk service.sh или su с CAP_NET_ADMIN)
+wlcmon2 sdump 120 /data/local/tmp/mon.pcap 11
+```
+
+Во время захвата заставьте клиента переподключиться, например с другого телефона:
+
+```sh
+adb shell svc wifi disable; sleep 5; adb shell svc wifi enable
+```
+
+Подбор:
+
+```sh
+aircrack-ng -w rockyou.txt -b <BSSID> mon.pcap
+```
+
+### Инъекция (nexmon FW)
+
+```sh
+wlcmon2 inject c00000000025d3d01165889e968ac70e889e968ac70e00000700
+```
+
+Формат буфера ioctl `408`: `[u16 len][pad][type=0] + 802.11-кадр`.
+`type=0` — прошивка сама добавит фиктивный radiotap-заголовок.
+
+### Захват монитором через nexmon + шим
+
+```sh
+wlcmon2 monup 0x100B
+LD_PRELOAD=/system/lib64/libnexmon.so airodump-ng wlan0
+```
+
+## Ограничения (честно)
+
+- **Монитор и инъекция не работают одновременно** на встроенной карте:
+  полноценный приём даёт только самсунговская мониторная прошивка,
+  а инъекцию умеет только nexmon-прошивка. Это разные образы.
+- nexmon-монитор на этой сборке отдаёт лишь ACK/RTS (ни биконов, ни данных) —
+  поэтому рукопожатие ловится самсунговской прошивкой.
+- NOP-патч драйвера (игнорировать флаг `FRAME_802_11`) **вреден**: Ethernet-кадры
+  попадают в мониторный путь и превращаются в мусор. Не использовать.
+- Внешний USB-адаптер (AR9271/RTL8812AU) решает всё сразу, но цель проекта — без него.
+
+Подробности и ход исследования — в [docs/FINDINGS.md](docs/FINDINGS.md), планы — в [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Правовая оговорка
+
+Только для собственных сетей и с согласия владельца. Несанкционированный аудит чужих сетей незаконен.
+
+## Лицензия
+
+GPL-3.0 (код утилиты); nexmon — GPL-3.0, (c) SEEMOO Lab.
