@@ -21,7 +21,8 @@ plus WPA2 handshake capture and offline cracking — on LineageOS 23.2 + Magisk 
 
 ## Железо и софт
 
-- Samsung Galaxy S10+ SM-G975F (beyond2lte, Exynos 9820), чип Wi-Fi **BCM4375b1**
+- Samsung **Galaxy S10+** SM-G975F (beyond2lte, Exynos 9820), чип Wi-Fi **BCM4375b1**
+  (имя репозитория `s10-wifi-monitor` — сокращение; целевое устройство именно **S10+**, не S10/S10e)
 - LineageOS 23.2 (Android 16), Magisk 30.7, NetHunter kernel 4.14.356-v0lk3n
 - Samsung monitor firmware **18.41.117 (B1 Monitor)** из `/vendor/firmware/bcmdhd_mon.bin_b1`
 - Original (unpatched) kernel required — see docs/FINDINGS.md
