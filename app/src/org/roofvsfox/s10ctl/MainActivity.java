@@ -110,7 +110,7 @@ public class MainActivity extends Activity {
         cscroll.addView(checks);
         cscroll.setVisibility(android.view.View.GONE);
         controls.addView(cscroll, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 260));
+            LinearLayout.LayoutParams.MATCH_PARENT, 620));
 
         LinearLayout noteRow = new LinearLayout(this);
         noteInput = new EditText(this);
@@ -166,6 +166,11 @@ public class MainActivity extends Activity {
         }
         setContentView(root);
 
+        String savedClients = prefs.getString("clients", "");
+        if (!savedClients.isEmpty()) {
+            for (String m : savedClients.split(",")) if (!m.trim().isEmpty()) clients.add(m.trim());
+            buildClientRows();
+        }
         String savedLog = prefs.getString("last_log", "");
         if (!savedLog.isEmpty()) log.setText(savedLog);
         String bt = prefs.getString("badge_text", null);
@@ -336,15 +341,38 @@ public class MainActivity extends Activity {
             android.R.layout.simple_spinner_item, labels);
         ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         clientSpinner.setAdapter(ad);
+        prefs.edit().putString("clients", join(clients)).apply();
+        buildClientRows();
+    }
+
+    private void buildClientRows() {
         checks.removeAllViews();
         clientChecks.clear();
         if (cxScroll != null) cxScroll.setVisibility(clients.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
-        for (String mac : clients) {
+        for (final String mac : clients) {
+            LinearLayout rowc = new LinearLayout(this);
+            rowc.setOrientation(LinearLayout.HORIZONTAL);
+            final CheckBox cb = new CheckBox(this);
             String note = prefs.getString("note_" + mac, "");
-            CheckBox cb = new CheckBox(this);
             cb.setText(note.isEmpty() ? mac : mac + " — " + note);
-            cb.setTextSize(12);
-            checks.addView(cb);
+            cb.setTextSize(11);
+            rowc.addView(cb, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.2f));
+            final EditText et = new EditText(this);
+            et.setHint("заметка");
+            et.setTextSize(11);
+            et.setSingleLine(true);
+            et.setText(note);
+            et.addTextChangedListener(new android.text.TextWatcher() {
+                public void beforeTextChanged(CharSequence s1, int a, int b, int c) {}
+                public void onTextChanged(CharSequence s1, int a, int b, int c) {}
+                public void afterTextChanged(android.text.Editable e) {
+                    String v = e.toString().trim();
+                    prefs.edit().putString("note_" + mac, v).apply();
+                    cb.setText(v.isEmpty() ? mac : mac + " — " + v);
+                }
+            });
+            rowc.addView(et, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            checks.addView(rowc);
             clientChecks.add(cb);
         }
     }
