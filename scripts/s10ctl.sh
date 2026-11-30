@@ -14,6 +14,8 @@ hs_verdict() {
   fi
 }
 fw_nexmon() {
+  CUR=$(cat /sys/module/dhd/parameters/firmware_path 2>/dev/null)
+  [ "$CUR" = "bcmdhd_sta.bin" ] && { /system/bin/ip link set wlan0 up >/dev/null 2>&1; return 0; }
   chmod 666 /sys/module/dhd/parameters/firmware_path 2>/dev/null
   echo -n bcmdhd_sta.bin > /sys/module/dhd/parameters/firmware_path
   /system/bin/cmd wifi set-wifi-enabled disabled >/dev/null 2>&1
@@ -23,6 +25,8 @@ fw_nexmon() {
   /system/bin/ip link set wlan0 up >/dev/null 2>&1
 }
 fw_monitor() {
+  CUR=$(cat /sys/module/dhd/parameters/firmware_path 2>/dev/null)
+  [ "$CUR" = "bcmdhd_mon.bin" ] && return 0
   echo -n bcmdhd_mon.bin > /sys/module/dhd/parameters/firmware_path
   /system/bin/cmd wifi set-wifi-enabled disabled >/dev/null 2>&1
   sleep 2
@@ -51,6 +55,16 @@ case "$1" in
     /system/bin/ip link set wlan0 up >/dev/null 2>&1
     $BIN scanall
     /system/bin/cmd wifi set-wifi-enabled enabled >/dev/null 2>&1
+    ;;
+  capturekick2)
+    BSSID="$2"; CH="$3"; SECS="${4:-40}"; OUT="${5:-$W/capauto.pcap}"; LIST="$6"
+    /system/bin/cmd wifi set-wifi-enabled disabled >/dev/null 2>&1
+    sleep 3
+    /system/bin/ip link set wlan0 up >/dev/null 2>&1
+    $BIN monup 0x100B 2>&1 | tail -2
+    $BIN sdump "$SECS" "$OUT" "$CH" "$LIST" 3 "$BSSID" 2>&1 | tail -2
+    /system/bin/cmd wifi set-wifi-enabled enabled >/dev/null 2>&1
+    hs_verdict "$OUT"
     ;;
   capturekick)
     BSSID="$2"; CH="$3"; SECS="${4:-40}"; OUT="${5:-$W/capauto.pcap}"; TRIES="${6:-2}"
