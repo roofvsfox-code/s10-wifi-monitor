@@ -292,9 +292,10 @@ public class MainActivity extends Activity {
     private String checkedMacs() {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < clientChecks.size(); i++) {
-            if (clientChecks.get(i).isChecked() && i < clients.size()) {
+            Object tag = clientChecks.get(i).getTag();
+            if (clientChecks.get(i).isChecked() && tag != null) {
                 if (sb.length() > 0) sb.append(',');
-                sb.append(clients.get(i));
+                sb.append(tag.toString());
             }
         }
         return sb.toString();
@@ -356,6 +357,7 @@ public class MainActivity extends Activity {
             String note = prefs.getString("note_" + mac, "");
             cb.setText(note.isEmpty() ? mac : mac + " — " + note);
             cb.setTextSize(11);
+            cb.setTag(mac);
             rowc.addView(cb, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.2f));
             final EditText et = new EditText(this);
             et.setHint("заметка");
