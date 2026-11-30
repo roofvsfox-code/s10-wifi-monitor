@@ -36,6 +36,10 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         int pad = (int)(8 * getResources().getDisplayMetrics().density);
         root.setPadding(pad, pad, pad, pad);
+        android.graphics.drawable.GradientDrawable bgAll = new android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+            new int[]{0xFF1B1B1B, 0xFF0E0E0E});
+        root.setBackground(bgAll);
 
         badge = new TextView(this);
         badge.setText("Рукопожатие не поймано");
@@ -43,7 +47,7 @@ public class MainActivity extends Activity {
         badge.setTextSize(14);
         badge.setGravity(Gravity.CENTER);
         badge.setPadding(pad, pad, pad, pad);
-        badge.setBackgroundColor(0xFF616161);
+        badge.setBackgroundColor(0xFF3A3A3A);
         root.addView(badge);
 
         progress = new TextView(this);
@@ -67,7 +71,7 @@ public class MainActivity extends Activity {
             + "галочки — чтобы действовать на отмеченные · деауты НЕ стирают пойманное рукопожатие\n"
             + "для рукопожатия во время захвата переключи Wi-Fi на другом устройстве");
         hints.setTextSize(11);
-        hints.setTextColor(Color.DKGRAY);
+        hints.setTextColor(0xFFB6B6B6);
         controls.addView(hints);
 
         Button stop = new Button(this);
@@ -103,7 +107,7 @@ public class MainActivity extends Activity {
         cinfo.setOrientation(LinearLayout.HORIZONTAL);
         clientsInfo = new TextView(this);
         clientsInfo.setTextSize(11);
-        clientsInfo.setTextColor(Color.DKGRAY);
+        clientsInfo.setTextColor(0xFFB6B6B6);
         clientsInfo.setText("Список пуст — нажми 5, чтобы найти устройства");
         cinfo.addView(clientsInfo, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         controls.addView(cinfo);
@@ -150,8 +154,8 @@ public class MainActivity extends Activity {
             android.view.View v = controls.getChildAt(i);
             if (v instanceof Button) {
                 Button bb = (Button) v;
-                if (bb == stop) styleBtn(bb, 0xFFFFCDD2);
-                else styleBtn(bb, 0xFFE8EAED);
+                if (bb == stop) { styleBtn(bb, 0xFF8C1D18); bb.setTextColor(Color.WHITE); }
+                else styleBtn(bb, 0xFF2C2C2C);
             }
         }
         setContentView(root);
@@ -161,7 +165,7 @@ public class MainActivity extends Activity {
         String bt = prefs.getString("badge_text", null);
         if (bt != null) {
             badge.setText(bt);
-            badge.setBackgroundColor(prefs.getInt("badge_color", 0xFF616161));
+            badge.setBackgroundColor(prefs.getInt("badge_color", 0xFF3A3A3A));
         }
 
         scan.setOnClickListener(v -> runAsync("scan", 150, this::fillNets));
@@ -226,7 +230,7 @@ public class MainActivity extends Activity {
             setBadge("Рукопожатие поймано (EAPOL=" + n + ", " + t + ") — можно подбирать", 0xFF2E7D32);
         }
         else if (out != null && out.contains("EAPOL=0")) setBadge("Рукопожатия нет — нужен клиент, который переподключится", 0xFFC62828);
-        else setBadge("Рукопожатие не поймано", 0xFF616161);
+        else setBadge("Рукопожатие не поймано", 0xFF3A3A3A);
     }
 
     private void badgeCrack(String out) {
@@ -251,19 +255,28 @@ public class MainActivity extends Activity {
     private int dp(int v) { return (int)(v * getResources().getDisplayMetrics().density); }
 
     private void styleBtn(Button b, int bg) {
-        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-        g.setColor(bg);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+            new int[]{bg, shade(bg)});
         g.setCornerRadius(dp(24));
+        g.setStroke(dp(1), 0xFF3A3A3A);
         b.setBackground(g);
         b.setTextSize(13);
         b.setAllCaps(false);
         b.setMinHeight(dp(46));
         b.setPadding(dp(10), dp(10), dp(10), dp(10));
-        b.setTextColor(0xFF202124);
+        b.setTextColor(0xFFEDEDED);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, dp(46));
         lp.setMargins(dp(4), dp(4), dp(4), dp(4));
         b.setLayoutParams(lp);
+    }
+
+    private int shade(int c) {
+        int r = (int)(((c >> 16) & 0xFF) * 0.82);
+        int g = (int)(((c >> 8) & 0xFF) * 0.82);
+        int b = (int)((c & 0xFF) * 0.82);
+        return 0xFF000000 | (r << 16) | (g << 8) | b;
     }
 
     private void section(LinearLayout parent, String title) {
@@ -271,7 +284,7 @@ public class MainActivity extends Activity {
         t.setText(title);
         t.setTextSize(11);
         t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        t.setTextColor(0xFF5F6368);
+        t.setTextColor(0xFF9AA0A6);
         t.setPadding(dp(8), dp(10), dp(8), dp(2));
         parent.addView(t);
     }
@@ -342,11 +355,14 @@ public class MainActivity extends Activity {
             String note = prefs.getString("note_" + mac, "");
             cb.setText(note.isEmpty() ? mac : mac + " — " + note);
             cb.setTextSize(11);
+            cb.setTextColor(0xFFEDEDED);
             cb.setTag(mac);
             rowc.addView(cb, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.2f));
             final EditText et = new EditText(this);
             et.setHint("заметка");
             et.setTextSize(11);
+            et.setTextColor(0xFFEDEDED);
+            et.setHintTextColor(0xFF8A8A8A);
             et.setSingleLine(true);
             et.setText(note);
             et.addTextChangedListener(new android.text.TextWatcher() {
